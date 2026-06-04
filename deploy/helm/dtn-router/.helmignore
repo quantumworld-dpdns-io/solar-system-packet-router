@@ -1,0 +1,14 @@
+.DS_Store
+*.swp
+*.swo
+*.bak
+*.tmp
+*~
+.git
+.gitignore
+.bzr
+.bzrignore
+.hg
+.hgignore
+.svn
+*.orig
