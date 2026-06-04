@@ -1,0 +1,27 @@
+global:
+  imageTag: v1.0.0
+
+router:
+  replicaCount: 5
+  autoscaling:
+    minReplicas: 5
+    maxReplicas: 50
+
+cache:
+  replicaCount: 3
+
+packetStore:
+  replicaCount: 3
+  persistence:
+    size: 50Gi
+
+analytics:
+  replicaCount: 3
+  persistence:
+    size: 20Gi
+
+auth:
+  replicaCount: 3
+
+nginx:
+  replicaCount: 3
