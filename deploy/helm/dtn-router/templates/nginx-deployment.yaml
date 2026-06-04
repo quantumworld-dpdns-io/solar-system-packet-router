@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-nginx
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: nginx-gateway
+spec:
+  replicas: {{ .Values.nginx.replicaCount }}
+  selector:
+    matchLabels:
+      app: nginx-gateway
+  template:
+    metadata:
+      labels:
+        app: nginx-gateway
+    spec:
+      containers:
+        - name: nginx
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.nginx.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.nginx.service.httpPort }}
+              name: http
+            - containerPort: {{ .Values.nginx.service.httpsPort }}
+              name: https
+            - containerPort: {{ .Values.nginx.service.grpcPort }}
+              name: grpc
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.nginx.service.httpPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
