@@ -6,6 +6,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.swo
 
 # Build artifacts
 dist/
@@ -13,13 +14,44 @@ build/
 __pycache__/
 *.pyc
 *.class
+target/
+release/
 
 # Dependencies
 node_modules/
 vendor/
+.venv/
+venv/
 
 # Environment
 .env
 .env.*
 !.env.example
 auto_commit.sh
+
+# Rust
+Cargo.lock
+
+# Python
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Go
+services/auth/go.sum
+
+# Docker
+docker-compose.override.yml
+
+# Analytics data
+*.duckdb
+*.duckdb.wal
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
