@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Infrastructure",
+    "uid": "dtn-infra",
+    "tags": ["dtn", "infrastructure"],
+    "panels": [
+      {
+        "title": "CPU Usage by Service",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(container_cpu_usage_seconds_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Memory Usage by Service",
+        "type": "timeseries",
+        "targets": [{"expr": "container_memory_usage_bytes"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Disk Usage",
+        "type": "timeseries",
+        "targets": [{"expr": "container_fs_usage_bytes"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Network I/O",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(container_network_receive_bytes_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
