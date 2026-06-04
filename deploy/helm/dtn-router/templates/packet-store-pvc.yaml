@@ -1,0 +1,13 @@
+{{- if .Values.packetStore.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-packet-store-pvc
+  namespace: {{ include "dtn-router.namespace" . }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.packetStore.persistence.size | default "10Gi" }}
+{{- end }}
