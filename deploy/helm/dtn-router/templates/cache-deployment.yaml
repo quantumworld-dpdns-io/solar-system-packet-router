@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-cache
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: cache
+spec:
+  replicas: {{ .Values.cache.replicaCount }}
+  selector:
+    matchLabels:
+      app: cache
+  template:
+    metadata:
+      labels:
+        app: cache
+    spec:
+      containers:
+        - name: cache
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.cache.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.cache.service.httpPort }}
+          env:
+            - name: DRAGONFLY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "dtn-router.fullname" . }}-config
+                  key: DRAGONFLY_URL
+          resources:
+            {{- toYaml .Values.cache.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.cache.service.httpPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.cache.service.httpPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
