@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dtn-router-grpc
+  namespace: dtn
+  labels:
+    app: dtn-router
+  annotations:
+    service.kubernetes.io/topology-aware-hints: "auto"
+spec:
+  selector:
+    app: dtn-router
+  ports:
+    - name: grpc
+      port: 9090
+      targetPort: 9090
+      protocol: TCP
+  type: ClusterIP
