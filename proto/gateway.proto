@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package dtn.gateway;
+
+option go_package = "github.com/quantumworld-dpdns-io/solar-system-packet-router/proto/gateway";
+option java_package = "io.quantumworld.dtn.gateway";
+
+import "packet.proto";
+import "route.proto";
+import "analytics.proto";
+
+// Gateway health check
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+    string status = 1;
+    map<string, string> services = 2;
+}
+
+// Gateway service that wraps all backend services
+service Gateway {
+    // Health check
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+
+    // Packet operations (proxied to PacketStore)
+    rpc CreatePacket(dtn.CreatePacketRequest) returns (dtn.CreatePacketResponse);
+    rpc GetPacket(dtn.GetPacketRequest) returns (dtn.GetPacketResponse);
+    rpc ListPackets(dtn.ListPacketsRequest) returns (dtn.ListPacketsResponse);
+
+    // Route operations (proxied to Router)
+    rpc ComputeRoute(dtn.ComputeRouteRequest) returns (dtn.ComputeRouteResponse);
+    rpc GetRoutes(dtn.GetRoutesRequest) returns (dtn.GetRoutesResponse);
+    rpc SearchSimilarRoutes(dtn.SearchSimilarRoutesRequest) returns (dtn.SearchSimilarRoutesResponse);
+
+    // Analytics operations (proxied to Analytics)
+    rpc GetDeliveryStats(dtn.AnalyticsQueryRequest) returns (dtn.DeliveryStats);
+    rpc GetNetworkHealth(dtn.AnalyticsQueryRequest) returns (dtn.NetworkHealth);
+}
