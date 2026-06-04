@@ -1,0 +1,41 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dtn-router-networkpolicy
+  namespace: dtn
+spec:
+  podSelector:
+    matchLabels:
+      app: dtn-router
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: dtn-nginx-gateway
+      ports:
+        - port: 8080
+          protocol: TCP
+        - port: 9090
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: dtn-dragonfly
+      ports:
+        - port: 6379
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app: dtn-vector-index
+      ports:
+        - port: 8083
+          protocol: TCP
+    - to: []
+      ports:
+        - port: 53
+          protocol: UDP
