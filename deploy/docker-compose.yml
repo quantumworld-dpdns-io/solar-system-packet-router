@@ -1,0 +1,232 @@
+version: "3.9"
+
+services:
+  # ============================================================
+  # API Gateway
+  # ============================================================
+  nginx-gateway:
+    build: ./deploy/nginx
+    container_name: dtn-nginx-gateway
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8443:8443"
+    depends_on:
+      router:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Core Services
+  # ============================================================
+  router:
+    build: ./services/router
+    container_name: dtn-router
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    environment:
+      - ROUTER_BIND_ADDR=0.0.0.0:8080
+      - ROUTER_GRPC_PORT=9090
+      - DRAGONFLY_URL=redis://dragonfly:6379
+      - LOG_LEVEL=debug
+    depends_on:
+      dragonfly:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  cache:
+    build: ./services/cache
+    container_name: dtn-cache
+    ports:
+      - "8081:8081"
+    environment:
+      - DRAGONFLY_URL=redis://dragonfly:6379
+    depends_on:
+      dragonfly:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  packet-store:
+    build: ./services/packet-store
+    container_name: dtn-packet-store
+    ports:
+      - "8082:8082"
+      - "9092:9092"
+    environment:
+      - RUST_LOG=debug
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Intelligence Services
+  # ============================================================
+  vector-index:
+    build: ./services/vector-index
+    container_name: dtn-vector-index
+    ports:
+      - "8083:8083"
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  analytics:
+    build: ./services/analytics
+    container_name: dtn-analytics
+    ports:
+      - "8084:8084"
+    environment:
+      - DUCKDB_PATH=/data/dtn_analytics.duckdb
+    volumes:
+      - analytics-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Auth Service
+  # ============================================================
+  auth:
+    build: ./services/auth
+    container_name: dtn-auth
+    ports:
+      - "8085:8085"
+    environment:
+      - AUTH_BIND_ADDR=:8085
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - PQC_ENABLED=false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # ML Service
+  # ============================================================
+  federated-learner:
+    build: ./services/federated-learner
+    container_name: dtn-federated-learner
+    ports:
+      - "8086:8086"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Data Infrastructure
+  # ============================================================
+  dragonfly:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
+    container_name: dtn-dragonfly
+    ports:
+      - "6379:6379"
+    command: ["--maxmemory=256mb", "--maxmemory-policy=allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.9.0
+    container_name: dtn-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Observability
+  # ============================================================
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.97.0
+    container_name: dtn-otel-collector
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8888:8888"   # Metrics
+    networks:
+      - dtn-network
+    restart: unless-stopped
+
+  # ============================================================
+  # Security
+  # ============================================================
+  # Cilium Tetragon would be deployed at the K8s cluster level
+  # For local dev, we document the config in deploy/cilium/
+
+networks:
+  dtn-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  analytics-data:
+  qdrant-data:
