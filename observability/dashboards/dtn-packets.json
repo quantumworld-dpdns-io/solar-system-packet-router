@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Packets",
+    "uid": "dtn-packets",
+    "tags": ["dtn", "packets"],
+    "panels": [
+      {
+        "title": "Packets Created",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(packets_created_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Packets Delivered",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(packets_delivered_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Packets Failed",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(packets_failed_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Packet Latency Histogram",
+        "type": "heatmap",
+        "targets": [{"expr": "packet_latency_seconds_bucket"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}

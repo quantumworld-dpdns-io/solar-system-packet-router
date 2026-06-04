@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Analytics",
+    "uid": "dtn-analytics",
+    "tags": ["dtn", "analytics"],
+    "panels": [
+      {
+        "title": "Delivery Rate",
+        "type": "gauge",
+        "targets": [{"expr": "dtn_delivery_rate"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Network Health Score",
+        "type": "gauge",
+        "targets": [{"expr": "dtn_network_health_score"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Active Nodes",
+        "type": "stat",
+        "targets": [{"expr": "dtn_active_nodes"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Route Efficiency",
+        "type": "timeseries",
+        "targets": [{"expr": "dtn_route_efficiency"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
