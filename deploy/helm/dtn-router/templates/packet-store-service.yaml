@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-packet-store
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: packet-store
+  ports:
+    - name: http
+      port: {{ .Values.packetStore.service.httpPort }}
+      targetPort: {{ .Values.packetStore.service.httpPort }}
+    - name: grpc
+      port: {{ .Values.packetStore.service.grpcPort }}
+      targetPort: {{ .Values.packetStore.service.grpcPort }}
+  type: ClusterIP

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-packet-store
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: packet-store
+spec:
+  replicas: {{ .Values.packetStore.replicaCount }}
+  selector:
+    matchLabels:
+      app: packet-store
+  template:
+    metadata:
+      labels:
+        app: packet-store
+    spec:
+      containers:
+        - name: packet-store
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.packetStore.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.packetStore.service.httpPort }}
+              name: http
+            - containerPort: {{ .Values.packetStore.service.grpcPort }}
+              name: grpc
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          {{- if .Values.packetStore.persistence.enabled }}
+          volumeMounts:
+            - name: packet-data
+              mountPath: /data
+          {{- end }}
+      {{- if .Values.packetStore.persistence.enabled }}
+      volumes:
+        - name: packet-data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-packet-store-pvc
+      {{- end }}
