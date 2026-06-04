@@ -1,0 +1,27 @@
+{
+  "dashboard": {
+    "title": "DTN gRPC",
+    "uid": "dtn-grpc",
+    "tags": ["dtn", "grpc"],
+    "panels": [
+      {
+        "title": "gRPC Call Rate",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(grpc_server_handled_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "gRPC Latency",
+        "type": "timeseries",
+        "targets": [{"expr": "histogram_quantile(0.95, rate(grpc_server_handling_seconds_bucket[5m]))"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "gRPC Status Codes",
+        "type": "timeseries",
+        "targets": [{"expr": "sum by (grpc_code) (rate(grpc_server_handled_total[5m]))"}],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8}
+      }
+    ]
+  }
+}
