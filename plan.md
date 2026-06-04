@@ -389,9 +389,274 @@ Each task = 1 commit.
 - [x] .env.example: Write all environment variable defaults
 - [x] .gitignore: Update for Rust (target/), Python (.venv/, .pytest_cache/), Go (go.sum), Docker, DuckDB
 
-### Phase 17: Final (2 tasks)
-- [x] README.md: Write architecture diagram, services table, quick start, API endpoints, tech stack
-- [x] Remove src/.gitkeep and tests/.gitkeep (no longer needed)
+### Phase 17: Unit Tests — Router Service (14 tasks)
+- [ ] tests/unit/router/test_handler.rs: Write test_health_returns_200
+- [ ] tests/unit/router/test_handler.rs: Write test_compute_route_returns_json
+- [ ] tests/unit/router/test_handler.rs: Write test_list_routes_returns_empty
+- [ ] tests/unit/router/test_handler.rs: Write test_create_route_returns_201
+- [ ] tests/unit/router/test_handler.rs: Write test_get_route_not_found
+- [ ] tests/unit/router/test_handler.rs: Write test_delete_route
+- [ ] tests/unit/router/test_handler.rs: Write test_search_similar
+- [ ] tests/unit/router/test_handler.rs: Write test_list_contacts
+- [ ] tests/unit/router/test_handler.rs: Write test_update_contacts
+- [ ] tests/unit/router/test_config.rs: Write test_config_from_env_defaults
+- [ ] tests/unit/router/test_config.rs: Write test_config_from_env_custom
+- [ ] tests/unit/router/test_error.rs: Write test_app_error_not_found_status
+- [ ] tests/unit/router/test_error.rs: Write test_app_error_bad_request_status
+- [ ] tests/unit/router/test_route.rs: Write test_route_serialization
+
+### Phase 18: Unit Tests — Cache Service (6 tasks)
+- [ ] tests/unit/cache/test_cache.rs: Write test_health_returns_200
+- [ ] tests/unit/cache/test_cache.rs: Write test_cache_set_and_get
+- [ ] tests/unit/cache/test_cache.rs: Write test_cache_delete
+- [ ] tests/unit/cache/test_cache.rs: Write test_cache_get_not_found
+- [ ] tests/unit/cache/test_cache.rs: Write test_cache_set_with_ttl
+- [ ] tests/unit/cache/test_cache.rs: Write test_cache_overwrite_value
+
+### Phase 19: Unit Tests — Packet Store Service (8 tasks)
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_health_returns_200
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_create_packet
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_list_packets_empty
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_get_packet_found
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_get_packet_not_found
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_update_packet_status
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_delete_packet
+- [ ] tests/unit/packet-store/test_handler.rs: Write test_create_packet_default_values
+
+### Phase 20: Unit Tests — Vector Index Service (8 tasks)
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_health_endpoint
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_index_route
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_search_similar_routes
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_delete_route
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_compute_route_vector_deterministic
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_search_empty_collection
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_index_route_with_metadata
+- [ ] tests/unit/vector-index/test_vector_index.py: Write test_search_min_similarity_filter
+
+### Phase 21: Unit Tests — Analytics Service (8 tasks)
+- [ ] tests/unit/analytics/test_analytics.py: Write test_health_endpoint
+- [ ] tests/unit/analytics/test_analytics.py: Write test_delivery_stats_empty
+- [ ] tests/unit/analytics/test_analytics.py: Write test_delivery_stats_with_data
+- [ ] tests/unit/analytics/test_analytics.py: Write test_network_health_empty
+- [ ] tests/unit/analytics/test_analytics.py: Write test_network_health_with_nodes
+- [ ] tests/unit/analytics/test_analytics.py: Write test_route_efficiency_empty
+- [ ] tests/unit/analytics/test_analytics.py: Write test_delivery_stats_with_source_filter
+- [ ] tests/unit/analytics/test_analytics.py: Write test_delivery_stats_time_range
+
+### Phase 22: Unit Tests — Auth Service (10 tasks)
+- [ ] tests/unit/auth/handler_test.go: Write TestHealthHandler
+- [ ] tests/unit/auth/handler_test.go: Write TestLoginSuccess
+- [ ] tests/unit/auth/handler_test.go: Write TestLoginMissingCredentials
+- [ ] tests/unit/auth/handler_test.go: Write TestLoginEmptyUsername
+- [ ] tests/unit/auth/handler_test.go: Write TestRefreshWithoutToken
+- [ ] tests/unit/auth/handler_test.go: Write TestVerifyWithoutToken
+- [ ] tests/unit/auth/handler_test.go: Write TestVerifyWithToken
+- [ ] tests/unit/auth/config_test.go: Write TestConfigLoadDefaults
+- [ ] tests/unit/auth/config_test.go: Write TestConfigLoadCustomEnv
+- [ ] tests/unit/auth/crypto_test.go: Write TestGeneratePQCKeyPair
+
+### Phase 23: Unit Tests — Federated Learner Service (6 tasks)
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_health_endpoint
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_predict_route
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_model_info
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_train_round
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_predict_default_features
+- [ ] tests/unit/federated-learner/test_federated_learner.py: Write test_model_parameter_count
+
+### Phase 24: Integration Tests (12 tasks)
+- [ ] tests/integration/test_gateway_routes.py: Write test_health_through_gateway
+- [ ] tests/integration/test_gateway_routes.py: Write test_create_packet_through_gateway
+- [ ] tests/integration/test_gateway_routes.py: Write test_compute_route_through_gateway
+- [ ] tests/integration/test_gateway_routes.py: Write test_auth_login_through_gateway
+- [ ] tests/integration/test_gateway_routes.py: Write test_rate_limit_enforcement
+- [ ] tests/integration/test_gateway_routes.py: Write test_cors_preflight
+- [ ] tests/integration/test_gateway_routes.py: Write test_cors_rejected_origin
+- [ ] tests/integration/test_gateway_routes.py: Write test_jwt_validation
+- [ ] tests/integration/test_gateway_routes.py: Write test_tracing_headers_injected
+- [ ] tests/integration/test_gateway_routes.py: Write test_gRPC_health_check
+- [ ] tests/integration/test_gateway_routes.py: Write test_all_services_healthy
+- [ ] tests/integration/test_gateway_routes.py: Write test_packet_lifecycle_e2e
+
+### Phase 25: E2E Tests (10 tasks)
+- [ ] tests/e2e/test_full_workflow.py: Write test_mission_route_optimization
+- [ ] tests/e2e/test_full_workflow.py: Write test_packet_delivery_across_nodes
+- [ ] tests/e2e/test_full_workflow.py: Write test_multi_hop_route_computation
+- [ ] tests/e2e/test_full_workflow.py: Write test_analytics_after_packet_delivery
+- [ ] tests/e2e/test_full_workflow.py: Write test_vector_search_after_route_creation
+- [ ] tests/e2e/test_full_workflow.py: Write test_auth_protected_endpoints
+- [ ] tests/e2e/test_full_workflow.py: Write test_rate_limiting_under_load
+- [ ] tests/e2e/test_full_workflow.py: Write test_grpc_route_streaming
+- [ ] tests/e2e/test_full_workflow.py: Write test_packet_expiry_handling
+- [ ] tests/e2e/test_full_workflow.py: Write test_federated_prediction_after_training
+
+### Phase 26: Kubernetes Manifests — Router (7 tasks)
+- [ ] deploy/k8s/router/deployment.yaml: Write Deployment with 3 replicas
+- [ ] deploy/k8s/router/service.yaml: Write ClusterIP Service
+- [ ] deploy/k8s/router/service-grpc.yaml: Write gRPC Service
+- [ ] deploy/k8s/router/hpa.yaml: Write HorizontalPodAutoscaler
+- [ ] deploy/k8s/router/configmap.yaml: Write ConfigMap for env vars
+- [ ] deploy/k8s/router/secret.yaml: Write Secret template
+- [ ] deploy/k8s/router/networkpolicy.yaml: Write NetworkPolicy
+
+### Phase 27: Kubernetes Manifests — Cache (4 tasks)
+- [ ] deploy/k8s/cache/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/cache/service.yaml: Write Service
+- [ ] deploy/k8s/cache/hpa.yaml: Write HPA
+- [ ] deploy/k8s/cache/configmap.yaml: Write ConfigMap
+
+### Phase 28: Kubernetes Manifests — Packet Store (5 tasks)
+- [ ] deploy/k8s/packet-store/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/packet-store/service.yaml: Write Service
+- [ ] deploy/k8s/packet-store/service-grpc.yaml: Write gRPC Service
+- [ ] deploy/k8s/packet-store/pvc.yaml: Write PersistentVolumeClaim
+- [ ] deploy/k8s/packet-store/hpa.yaml: Write HPA
+
+### Phase 29: Kubernetes Manifests — Vector Index (4 tasks)
+- [ ] deploy/k8s/vector-index/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/vector-index/service.yaml: Write Service
+- [ ] deploy/k8s/vector-index/hpa.yaml: Write HPA
+- [ ] deploy/k8s/vector-index/configmap.yaml: Write ConfigMap
+
+### Phase 30: Kubernetes Manifests — Analytics (4 tasks)
+- [ ] deploy/k8s/analytics/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/analytics/service.yaml: Write Service
+- [ ] deploy/k8s/analytics/pvc.yaml: Write PersistentVolumeClaim for DuckDB
+- [ ] deploy/k8s/analytics/hpa.yaml: Write HPA
+
+### Phase 31: Kubernetes Manifests — Auth (4 tasks)
+- [ ] deploy/k8s/auth/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/auth/service.yaml: Write Service
+- [ ] deploy/k8s/auth/secret.yaml: Write Secret for JWT_SECRET
+- [ ] deploy/k8s/auth/hpa.yaml: Write HPA
+
+### Phase 32: Kubernetes Manifests — Federated Learner (3 tasks)
+- [ ] deploy/k8s/federated-learner/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/federated-learner/service.yaml: Write Service
+- [ ] deploy/k8s/federated-learner/hpa.yaml: Write HPA
+
+### Phase 33: Kubernetes Manifests — Infrastructure (8 tasks)
+- [ ] deploy/k8s/infrastructure/dragonfly-statefulset.yaml: Write StatefulSet
+- [ ] deploy/k8s/infrastructure/dragonfly-service.yaml: Write headless Service
+- [ ] deploy/k8s/infrastructure/dragonfly-pvc.yaml: Write PersistentVolumeClaim
+- [ ] deploy/k8s/infrastructure/qdrant-statefulset.yaml: Write StatefulSet
+- [ ] deploy/k8s/infrastructure/qdrant-service.yaml: Write Service
+- [ ] deploy/k8s/infrastructure/qdrant-pvc.yaml: Write PersistentVolumeClaim
+- [ ] deploy/k8s/infrastructure/otel-collector-deployment.yaml: Write Deployment
+- [ ] deploy/k8s/infrastructure/otel-collector-service.yaml: Write Service
+
+### Phase 34: Kubernetes Manifests — Gateway & Namespace (4 tasks)
+- [ ] deploy/k8s/namespace.yaml: Write Namespace with labels
+- [ ] deploy/k8s/nginx-gateway/deployment.yaml: Write Deployment
+- [ ] deploy/k8s/nginx-gateway/service.yaml: Write LoadBalancer Service
+- [ ] deploy/k8s/nginx-gateway/configmap.yaml: Write ConfigMap for nginx.conf
+
+### Phase 35: Helm Chart — Core (10 tasks)
+- [ ] deploy/helm/dtn-router/Chart.yaml: Write chart metadata
+- [ ] deploy/helm/dtn-router/values.yaml: Write default values for all services
+- [ ] deploy/helm/dtn-router/values-production.yaml: Write production overrides
+- [ ] deploy/helm/dtn-router/templates/_helpers.tpl: Write common labels and name helpers
+- [ ] deploy/helm/dtn-router/templates/_NOTES.txt: Write post-install notes
+- [ ] deploy/helm/dtn-router/templates/namespace.yaml: Write Namespace template
+- [ ] deploy/helm/dtn-router/templates/configmap.yaml: Write shared ConfigMap
+- [ ] deploy/helm/dtn-router/templates/secret.yaml: Write shared Secret
+- [ ] deploy/helm/dtn-router/.helmignore: Write ignore patterns
+- [ ] deploy/helm/dtn-router/README.md: Write chart documentation
+
+### Phase 36: Helm Chart — Service Templates (21 tasks)
+- [ ] deploy/helm/dtn-router/templates/router-deployment.yaml: Write Router Deployment
+- [ ] deploy/helm/dtn-router/templates/router-service.yaml: Write Router Service
+- [ ] deploy/helm/dtn-router/templates/router-hpa.yaml: Write Router HPA
+- [ ] deploy/helm/dtn-router/templates/cache-deployment.yaml: Write Cache Deployment
+- [ ] deploy/helm/dtn-router/templates/cache-service.yaml: Write Cache Service
+- [ ] deploy/helm/dtn-router/templates/cache-hpa.yaml: Write Cache HPA
+- [ ] deploy/helm/dtn-router/templates/packet-store-deployment.yaml: Write Packet Store Deployment
+- [ ] deploy/helm/dtn-router/templates/packet-store-service.yaml: Write Packet Store Service
+- [ ] deploy/helm/dtn-router/templates/packet-store-pvc.yaml: Write Packet Store PVC
+- [ ] deploy/helm/dtn-router/templates/vector-index-deployment.yaml: Write Vector Index Deployment
+- [ ] deploy/helm/dtn-router/templates/vector-index-service.yaml: Write Vector Index Service
+- [ ] deploy/helm/dtn-router/templates/analytics-deployment.yaml: Write Analytics Deployment
+- [ ] deploy/helm/dtn-router/templates/analytics-service.yaml: Write Analytics Service
+- [ ] deploy/helm/dtn-router/templates/analytics-pvc.yaml: Write Analytics PVC
+- [ ] deploy/helm/dtn-router/templates/auth-deployment.yaml: Write Auth Deployment
+- [ ] deploy/helm/dtn-router/templates/auth-service.yaml: Write Auth Service
+- [ ] deploy/helm/dtn-router/templates/federated-learner-deployment.yaml: Write FL Deployment
+- [ ] deploy/helm/dtn-router/templates/federated-learner-service.yaml: Write FL Service
+- [ ] deploy/helm/dtn-router/templates/nginx-deployment.yaml: Write Nginx Deployment
+- [ ] deploy/helm/dtn-router/templates/nginx-service.yaml: Write Nginx Service
+- [ ] deploy/helm/dtn-router/templates/networkpolicy.yaml: Write NetworkPolicy templates
+
+### Phase 37: Helm Chart — Infrastructure Templates (6 tasks)
+- [ ] deploy/helm/dtn-router/templates/dragonfly-statefulset.yaml: Write Dragonfly StatefulSet
+- [ ] deploy/helm/dtn-router/templates/dragonfly-service.yaml: Write Dragonfly Service
+- [ ] deploy/helm/dtn-router/templates/dragonfly-pvc.yaml: Write Dragonfly PVC
+- [ ] deploy/helm/dtn-router/templates/qdrant-statefulset.yaml: Write Qdrant StatefulSet
+- [ ] deploy/helm/dtn-router/templates/qdrant-service.yaml: Write Qdrant Service
+- [ ] deploy/helm/dtn-router/templates/qdrant-pvc.yaml: Write Qdrant PVC
+
+### Phase 38: Grafana Dashboards (10 tasks)
+- [ ] observability/dashboards/dtn-overview.json: Write overview dashboard (uptime, request rate, error rate)
+- [ ] observability/dashboards/dtn-router.json: Write router dashboard (route compute latency, contact graph size, cache hit rate)
+- [ ] observability/dashboards/dtn-packets.json: Write packet dashboard (packets created, delivered, failed, latency histogram)
+- [ ] observability/dashboards/dtn-analytics.json: Write analytics dashboard (delivery rate, network health score)
+- [ ] observability/dashboards/dtn-infra.json: Write infrastructure dashboard (CPU, memory, disk per service)
+- [ ] observability/dashboards/dtn-grpc.json: Write gRPC dashboard (call rate, latency, status codes)
+- [ ] observability/dashboards/dtn-nginx.json: Write nginx dashboard (request rate, response times, upstream latency)
+- [ ] observability/dashboards/dtn-auth.json: Write auth dashboard (login rate, token validation, PQC ops)
+- [ ] observability/dashboards/dtn-vector.json: Write vector search dashboard (search latency, similarity scores, index size)
+- [ ] observability/dashboards/dtn-federated.json: Write federated ML dashboard (training rounds, model accuracy, convergence)
+
+### Phase 39: Alerting Rules (8 tasks)
+- [ ] observability/alerts/high-error-rate.yml: Write alert for >5% error rate
+- [ ] observability/alerts/high-latency.yml: Write alert for p99 >2s
+- [ ] observability/alerts/service-down.yml: Write alert for service health check failure
+- [ ] observability/alerts/dragonfly-memory.yml: Write alert for >80% memory usage
+- [ ] observability/alerts/packet-queue-growth.yml: Write alert for growing packet queue
+- [ ] observability/alerts/rate-limit-spike.yml: Write alert for >100 429s/min
+- [ ] observability/alerts/cert-expiry.yml: Write alert for TLS cert <30 days
+- [ ] observability/alerts/disk-usage.yml: Write alert for >85% disk usage
+
+### Phase 40: OpenAPI Specifications (14 tasks)
+- [ ] docs/api/openapi.yaml: Write OpenAPI 3.1 info and servers
+- [ ] docs/api/openapi.yaml: Write /health GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/auth/login POST schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/auth/refresh POST schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/auth/verify GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/routes/compute GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/routes GET and POST schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/routes/{id} GET and DELETE schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/packets POST and GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/packets/{id} GET PUT DELETE schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/analytics/delivery-stats GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/analytics/network-health GET schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/vector/search POST schema
+- [ ] docs/api/openapi.yaml: Write /api/v1/ml/predict POST schema
+
+### Phase 41: Load Testing Scripts (8 tasks)
+- [ ] tests/load/k6-health.js: Write health endpoint load test (1000 RPS)
+- [ ] tests/load/k6-create-packet.js: Write packet creation load test
+- [ ] tests/load/k6-compute-route.js: Write route computation load test
+- [ ] tests/load/k6-analytics.js: Write analytics query load test
+- [ ] tests/load/k6-vector-search.js: Write vector search load test
+- [ ] tests/load/k6-auth-login.js: Write auth login load test
+- [ ] tests/load/k6-mixed-workload.js: Write mixed workload simulation
+- [ ] tests/load/run-all.sh: Write shell script to run all load tests sequentially
+
+### Phase 42: Database Migrations (8 tasks)
+- [ ] migrations/001_create_packets_table.sql: Write packets table DDL
+- [ ] migrations/002_create_routes_table.sql: Write routes table DDL
+- [ ] migrations/003_create_node_health_table.sql: Write node_health table DDL
+- [ ] migrations/004_create_contacts_table.sql: Write contacts table DDL
+- [ ] migrations/005_create_users_table.sql: Write users table DDL
+- [ ] migrations/006_create_audit_log_table.sql: Write audit_log table DDL
+- [ ] migrations/007_create_indexes.sql: Write performance indexes
+- [ ] migrations/run_migrations.py: Write migration runner script
+
+### Phase 43: Final (5 tasks)
+- [ ] README.md: Write architecture diagram, services table, quick start, API endpoints, tech stack
+- [ ] Remove src/.gitkeep and tests/.gitkeep (no longer needed)
+- [ ] Update .github/workflows/ci.yml: Add test jobs for all new test files
+- [ ] Update .github/workflows/ci.yml: Add Helm lint job
+- [ ] Update .github/workflows/ci.yml: Add OpenAPI validation job
 
 ## Directory Structure
 
