@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-federated-learner
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: federated-learner
+spec:
+  replicas: {{ .Values.federatedLearner.replicaCount }}
+  selector:
+    matchLabels:
+      app: federated-learner
+  template:
+    metadata:
+      labels:
+        app: federated-learner
+    spec:
+      containers:
+        - name: federated-learner
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.federatedLearner.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.federatedLearner.service.httpPort }}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi

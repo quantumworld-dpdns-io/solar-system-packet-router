@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-federated-learner
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: federated-learner
+  ports:
+    - name: http
+      port: {{ .Values.federatedLearner.service.httpPort }}
+      targetPort: {{ .Values.federatedLearner.service.httpPort }}
+  type: ClusterIP
