@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Federated ML",
+    "uid": "dtn-federated",
+    "tags": ["dtn", "ml", "federated"],
+    "panels": [
+      {
+        "title": "Training Rounds",
+        "type": "timeseries",
+        "targets": [{"expr": "fl_training_rounds_total"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Model Accuracy",
+        "type": "timeseries",
+        "targets": [{"expr": "fl_model_accuracy"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Training Loss",
+        "type": "timeseries",
+        "targets": [{"expr": "fl_training_loss"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Convergence",
+        "type": "timeseries",
+        "targets": [{"expr": "fl_convergence_metric"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
