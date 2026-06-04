@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dtn-nginx-config
+  namespace: dtn
+data:
+  nginx.conf: |
+    worker_processes auto;
+    events { worker_connections 10240; }
+    http {
+        include /etc/nginx/mime.types;
+        lua_shared_dict rate_limit 10m;
+        lua_package_path "/usr/local/openresty/nginx/lua/?.lua;;";
+        include /etc/nginx/conf.d/*.conf;
+    }
