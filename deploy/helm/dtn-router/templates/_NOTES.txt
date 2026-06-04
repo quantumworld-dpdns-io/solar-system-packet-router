@@ -1,0 +1,16 @@
+{{- if .Values.router.autoscaling.enabled }}
+1. Router is running with autoscaling ({{ .Values.router.autoscaling.minReplicas }}-{{ .Values.router.autoscaling.maxReplicas }} replicas)
+{{- else }}
+1. Router is running with {{ .Values.router.replicaCount }} replicas
+{{- end }}
+
+2. Get the application URL:
+{{- if eq .Values.nginx.service.type "LoadBalancer" }}
+  kubectl get svc {{ .Release.Name }}-nginx -n {{ include "dtn-router.namespace" . }}
+{{- else }}
+  export POD_NAME=$(kubectl get pods -n {{ include "dtn-router.namespace" . }} -l "app=nginx-gateway" -o jsonpath="{.items[0].metadata.name}")
+  kubectl port-forward $POD_NAME 8080:80
+{{- end }}
+
+3. Test the API:
+  curl http://$(kubectl get svc {{ .Release.Name }}-nginx -n {{ include "dtn-router.namespace" . }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')/health
