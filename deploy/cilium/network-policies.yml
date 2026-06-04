@@ -1,0 +1,108 @@
+apiVersion: cilium.io/v1alpha1
+kind: CiliumNetworkPolicy
+metadata:
+  name: dtn-router-policy
+  namespace: dtn
+spec:
+  endpointSelector:
+    matchLabels:
+      app: dtn-router
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: dtn-nginx-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "9090"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app: dtn-cache
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: dtn-dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: dtn-vector-index
+      toPorts:
+        - ports:
+            - port: "8083"
+              protocol: TCP
+---
+apiVersion: cilium.io/v1alpha1
+kind: CiliumNetworkPolicy
+metadata:
+  name: dtn-packet-store-policy
+  namespace: dtn
+spec:
+  endpointSelector:
+    matchLabels:
+      app: dtn-packet-store
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: dtn-nginx-gateway
+      toPorts:
+        - ports:
+            - port: "8082"
+              protocol: TCP
+            - port: "9092"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: dtn-analytics
+      toPorts:
+        - ports:
+            - port: "8084"
+              protocol: TCP
+---
+apiVersion: cilium.io/v1alpha1
+kind: CiliumNetworkPolicy
+metadata:
+  name: dtn-auth-policy
+  namespace: dtn
+spec:
+  endpointSelector:
+    matchLabels:
+      app: dtn-auth
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: dtn-nginx-gateway
+      toPorts:
+        - ports:
+            - port: "8085"
+              protocol: TCP
+  egress: []
+---
+apiVersion: cilium.io/v1alpha1
+kind: CiliumNetworkPolicy
+metadata:
+  name: dtn-default-deny
+  namespace: dtn
+spec:
+  endpointSelector: {}
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
