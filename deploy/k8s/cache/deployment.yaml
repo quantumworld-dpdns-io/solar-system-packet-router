@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dtn-cache
+  namespace: dtn
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dtn-cache
+  template:
+    metadata:
+      labels:
+        app: dtn-cache
+    spec:
+      containers:
+        - name: cache
+          image: ghcr.io/quantumworld-dpdns-io/solar-system-packet-router/cache:latest
+          ports:
+            - containerPort: 8081
+          env:
+            - name: DRAGONFLY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: dtn-config
+                  key: DRAGONFLY_URL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
