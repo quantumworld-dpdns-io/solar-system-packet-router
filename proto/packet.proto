@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package dtn;
+
+option go_package = "github.com/quantumworld-dpdns-io/solar-system-packet-router/proto/packet";
+option java_package = "io.quantumworld.dtn.packet";
+option rust_package = "crate::proto";
+
+// Packet priority levels for DTN store-and-forward
+enum Priority {
+    PRIORITY_LOW = 0;
+    PRIORITY_NORMAL = 1;
+    PRIORITY_HIGH = 2;
+    PRIORITY_CRITICAL = 3;
+}
+
+// Packet delivery status
+enum DeliveryStatus {
+    STATUS_QUEUED = 0;
+    STATUS_IN_TRANSIT = 1;
+    STATUS_DELIVERED = 2;
+    STATUS_FAILED = 3;
+    STATUS_EXPIRED = 4;
+}
+
+// A DTN bundle (data packet) for deep-space routing
+message Packet {
+    string id = 1;
+    string source_node = 2;
+    string destination_node = 3;
+    bytes payload = 4;
+    Priority priority = 5;
+    DeliveryStatus status = 6;
+    int64 created_at = 7;
+    int64 expires_at = 8;
+    int64 ttl_seconds = 9;
+    map<string, string> metadata = 10;
+    int32 hop_count = 11;
+    int32 max_hops = 12;
+}
+
+// Request to create a new packet
+message CreatePacketRequest {
+    string source_node = 1;
+    string destination_node = 2;
+    bytes payload = 3;
+    Priority priority = 4;
+    int64 ttl_seconds = 5;
+    map<string, string> metadata = 6;
+}
+
+// Response after creating a packet
+message CreatePacketResponse {
+    Packet packet = 1;
+}
+
+// Request to get a packet by ID
+message GetPacketRequest {
+    string id = 1;
+}
+
+// Response with packet data
+message GetPacketResponse {
+    Packet packet = 1;
+}
+
+// Request to list packets with filters
+message ListPacketsRequest {
+    string source_node = 1;
+    string destination_node = 2;
+    DeliveryStatus status = 3;
+    int32 page_size = 4;
+    string page_token = 5;
+}
+
+// Response with list of packets
+message ListPacketsResponse {
+    repeated Packet packets = 1;
+    string next_page_token = 2;
+    int32 total_count = 3;
+}
+
+// Request to update packet status
+message UpdatePacketStatusRequest {
+    string id = 1;
+    DeliveryStatus status = 2;
+}
+
+// Request to delete an expired packet
+message DeletePacketRequest {
+    string id = 1;
+}
+
+// Packet storage service
+service PacketStore {
+    rpc CreatePacket(CreatePacketRequest) returns (CreatePacketResponse);
+    rpc GetPacket(GetPacketRequest) returns (GetPacketResponse);
+    rpc ListPackets(ListPacketsRequest) returns (ListPacketsResponse);
+    rpc UpdatePacketStatus(UpdatePacketStatusRequest) returns (Packet);
+    rpc DeletePacket(DeletePacketRequest) returns (google.protobuf.Empty);
+}
