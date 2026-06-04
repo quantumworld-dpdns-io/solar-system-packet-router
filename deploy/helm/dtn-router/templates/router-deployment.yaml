@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-router
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: router
+spec:
+  replicas: {{ .Values.router.replicaCount }}
+  selector:
+    matchLabels:
+      app: router
+  template:
+    metadata:
+      labels:
+        app: router
+    spec:
+      containers:
+        - name: router
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.router.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.router.service.httpPort }}
+              name: http
+            - containerPort: {{ .Values.router.service.grpcPort }}
+              name: grpc
+          env:
+            - name: ROUTER_BIND_ADDR
+              value: "0.0.0.0:{{ .Values.router.service.httpPort }}"
+            - name: ROUTER_GRPC_PORT
+              value: "{{ .Values.router.service.grpcPort }}"
+            - name: DRAGONFLY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "dtn-router.fullname" . }}-config
+                  key: DRAGONFLY_URL
+          resources:
+            {{- toYaml .Values.router.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.router.service.httpPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.router.service.httpPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
