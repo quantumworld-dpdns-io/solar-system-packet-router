@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Auth",
+    "uid": "dtn-auth",
+    "tags": ["dtn", "auth"],
+    "panels": [
+      {
+        "title": "Login Rate",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(auth_login_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Token Validation",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(auth_token_validate_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "PQC Operations",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(auth_pqc_ops_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Failed Logins",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(auth_login_failed_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
