@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Nginx Gateway",
+    "uid": "dtn-nginx",
+    "tags": ["dtn", "nginx"],
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(nginx_http_requests_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Response Time",
+        "type": "timeseries",
+        "targets": [{"expr": "histogram_quantile(0.95, rate(nginx_http_request_duration_seconds_bucket[5m]))"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Upstream Latency",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(nginx_upstream_response_time_seconds_bucket[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Active Connections",
+        "type": "stat",
+        "targets": [{"expr": "nginx_connections_active"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
