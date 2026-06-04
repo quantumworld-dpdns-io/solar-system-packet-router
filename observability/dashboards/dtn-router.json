@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "title": "DTN Router Service",
+    "uid": "dtn-router",
+    "tags": ["dtn", "router"],
+    "panels": [
+      {
+        "title": "Route Compute Latency",
+        "type": "timeseries",
+        "targets": [{"expr": "histogram_quantile(0.95, rate(route_compute_duration_seconds_bucket[5m]))"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "Contact Graph Size",
+        "type": "stat",
+        "targets": [{"expr": "dtn_contact_graph_size"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Cache Hit Rate",
+        "type": "gauge",
+        "targets": [{"expr": "rate(route_cache_hits_total[5m]) / rate(route_cache_requests_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "title": "Routes Computed",
+        "type": "timeseries",
+        "targets": [{"expr": "rate(route_compute_total[5m])"}],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      }
+    ]
+  }
+}
