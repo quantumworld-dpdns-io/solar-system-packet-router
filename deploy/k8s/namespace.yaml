@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dtn
+  labels:
+    app.kubernetes.io/part-of: solar-system-packet-router
+    app.kubernetes.io/managed-by: helm
