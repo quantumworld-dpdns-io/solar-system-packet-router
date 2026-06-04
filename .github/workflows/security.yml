@@ -1,0 +1,71 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"  # Weekly Monday 6am
+
+jobs:
+  trivy-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - nginx-gateway
+          - router
+          - cache
+          - packet-store
+          - vector-index
+          - analytics
+          - auth
+          - federated-learner
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: |
+            ${{ matrix.service == 'nginx-gateway' && './deploy/nginx' || format('./services/{0}', matrix.service) }}
+          format: "table"
+          exit-code: "1"
+          severity: "CRITICAL,HIGH"
+
+  gosec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: securego/gosec@master
+        with:
+          args: ./services/auth/...
+
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          cargo install cargo-audit
+          cargo audit
+        working-directory: services/router
+      - run: cargo audit
+        working-directory: services/cache
+      - run: cargo audit
+        working-directory: services/packet-store
+
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install pip-audit
+          pip-audit -r services/vector-index/pyproject.toml
+          pip-audit -r services/analytics/pyproject.toml
+          pip-audit -r services/federated-learner/pyproject.toml
