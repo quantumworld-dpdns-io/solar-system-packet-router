@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package dtn;
+
+option go_package = "github.com/quantumworld-dpdns-io/solar-system-packet-router/proto/analytics";
+option java_package = "io.quantumworld.dtn.analytics";
+option rust_package = "crate::proto";
+
+// Analytics query types
+enum AnalyticsQueryType {
+    QUERY_DELIVERY_STATS = 0;
+    QUERY_LATENCY_HISTOGRAM = 1;
+    QUERY_NETWORK_HEALTH = 2;
+    QUERY_NODE_PERFORMANCE = 3;
+    QUERY_ROUTE_EFFICIENCY = 4;
+}
+
+// Time range for analytics queries
+message TimeRange {
+    int64 start_time = 1;
+    int64 end_time = 2;
+    string granularity = 3;  // "minute", "hour", "day", "week"
+}
+
+// Delivery statistics
+message DeliveryStats {
+    int64 total_packets = 1;
+    int64 delivered_packets = 2;
+    int64 failed_packets = 3;
+    int64 expired_packets = 4;
+    double delivery_rate = 5;
+    double avg_latency_ms = 6;
+    double p95_latency_ms = 7;
+    double p99_latency_ms = 8;
+}
+
+// Network health metrics
+message NetworkHealth {
+    int64 total_nodes = 1;
+    int64 active_nodes = 2;
+    int64 degraded_nodes = 3;
+    int64 offline_nodes = 4;
+    double overall_health_score = 5;  // 0.0 to 1.0
+    repeated NodeHealth node_health = 6;
+}
+
+// Individual node health
+message NodeHealth {
+    string node_id = 1;
+    string status = 2;  // "healthy", "degraded", "offline"
+    double cpu_usage = 3;
+    double memory_usage = 4;
+    int64 active_connections = 5;
+    int64 packets_queued = 6;
+}
+
+// Route efficiency metrics
+message RouteEfficiency {
+    string route_id = 1;
+    string source_node = 2;
+    string destination_node = 3;
+    int32 hop_count = 4;
+    double avg_latency_ms = 5;
+    double reliability = 6;
+    double bandwidth_utilization = 7;
+    int64 packets_routed = 8;
+}
+
+// Analytics query request
+message AnalyticsQueryRequest {
+    AnalyticsQueryType query_type = 1;
+    TimeRange time_range = 2;
+    string node_id = 3;
+    string route_id = 4;
+    map<string, string> filters = 5;
+}
+
+// Analytics query response
+message AnalyticsQueryResponse {
+    oneof result {
+        DeliveryStats delivery_stats = 1;
+        NetworkHealth network_health = 2;
+        RouteEfficiency route_efficiency = 3;
+        bytes raw_data = 10;
+    }
+    int64 query_time_ms = 20;
+}
+
+// Analytics service
+service Analytics {
+    // Query delivery statistics
+    rpc GetDeliveryStats(AnalyticsQueryRequest) returns (DeliveryStats);
+
+    // Query network health
+    rpc GetNetworkHealth(AnalyticsQueryRequest) returns (NetworkHealth);
+
+    // Query route efficiency
+    rpc GetRouteEfficiency(AnalyticsQueryRequest) returns (RouteEfficiency);
+
+    // Generic analytics query
+    rpc Query(AnalyticsQueryRequest) returns (AnalyticsQueryResponse);
+
+    // Stream real-time analytics
+    rpc StreamAnalytics(AnalyticsQueryRequest) returns (stream AnalyticsQueryResponse);
+}
