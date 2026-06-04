@@ -2,14 +2,205 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
     branches: [main]
 
+env:
+  RUST_VERSION: "1.77"
+  PYTHON_VERSION: "3.12"
+  GO_VERSION: "1.22"
+
 jobs:
-  build:
+  # ============================================================
+  # Lint & Format
+  # ============================================================
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Placeholder build step
-        run: echo "Add your build/test commands here"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Rust format check
+        run: cargo fmt --all -- --check
+        working-directory: services/router
+
+      - name: Rust clippy
+        run: cargo clippy -- -D warnings
+        working-directory: services/router
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Python lint
+        run: |
+          pip install ruff
+          ruff check services/vector-index/src services/analytics/src services/federated-learner/src
+
+      - name: Install Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Go lint
+        run: |
+          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+          golangci-lint run ./...
+        working-directory: services/auth
+
+  # ============================================================
+  # Build Services
+  # ============================================================
+  build-router:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+        working-directory: services/router
+
+  build-cache:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+        working-directory: services/cache
+
+  build-packet-store:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+        working-directory: services/packet-store
+
+  build-vector-index:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: |
+          pip install -e .
+          python -c "import src.main; print('vector-index OK')"
+        working-directory: services/vector-index
+
+  build-analytics:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: |
+          pip install -e .
+          python -c "import src.main; print('analytics OK')"
+        working-directory: services/analytics
+
+  build-auth:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - run: go build ./...
+        working-directory: services/auth
+
+  build-federated-learner:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: |
+          pip install -e .
+          python -c "import src.main; print('federated-learner OK')"
+        working-directory: services/federated-learner
+
+  # ============================================================
+  # Docker Build
+  # ============================================================
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [build-router, build-cache, build-packet-store, build-vector-index, build-analytics, build-auth, build-federated-learner]
+    strategy:
+      matrix:
+        service:
+          - nginx-gateway
+          - router
+          - cache
+          - packet-store
+          - vector-index
+          - analytics
+          - auth
+          - federated-learner
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.service }}
+        run: |
+          if [ "${{ matrix.service }}" = "nginx-gateway" ]; then
+            docker build -t dtn-${{ matrix.service }}:test ./deploy/nginx
+          else
+            docker build -t dtn-${{ matrix.service }}:test ./services/${{ matrix.service }}
+          fi
+
+  # ============================================================
+  # Integration Tests
+  # ============================================================
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: docker-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start services
+        run: docker compose -f deploy/docker-compose.yml up -d
+        working-directory: .
+
+      - name: Wait for services
+        run: |
+          echo "Waiting for services to be healthy..."
+          sleep 30
+
+      - name: Test health endpoints
+        run: |
+          curl -sf http://localhost/health || exit 1
+          curl -sf http://localhost:8080/health || exit 1
+          curl -sf http://localhost:8081/health || exit 1
+          curl -sf http://localhost:8082/health || exit 1
+          curl -sf http://localhost:8085/health || exit 1
+
+      - name: Test API endpoints
+        run: |
+          # Create a packet
+          curl -sf -X POST http://localhost/api/v1/packets \
+            -H "Content-Type: application/json" \
+            -d '{"source_node":"earth","destination_node":"mars","payload":"dGVzdA=="}' || exit 1
+
+          # Compute a route
+          curl -sf -X GET "http://localhost/api/v1/routes/compute?source_node=earth&destination_node=mars" || exit 1
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f deploy/docker-compose.yml down -v
