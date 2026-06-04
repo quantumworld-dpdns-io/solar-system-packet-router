@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dtn-analytics
+  namespace: dtn
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dtn-analytics
+  template:
+    metadata:
+      labels:
+        app: dtn-analytics
+    spec:
+      containers:
+        - name: analytics
+          image: ghcr.io/quantumworld-dpdns-io/solar-system-packet-router/analytics:latest
+          ports:
+            - containerPort: 8084
+          env:
+            - name: DUCKDB_PATH
+              value: "/data/dtn_analytics.duckdb"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: analytics-data
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8084
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: analytics-data
+          persistentVolumeClaim:
+            claimName: dtn-analytics-pvc
