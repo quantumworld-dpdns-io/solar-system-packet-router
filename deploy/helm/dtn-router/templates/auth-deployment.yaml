@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-auth
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: auth
+spec:
+  replicas: {{ .Values.auth.replicaCount }}
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      containers:
+        - name: auth
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.auth.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.auth.service.httpPort }}
+          env:
+            - name: AUTH_BIND_ADDR
+              value: ":{{ .Values.auth.service.httpPort }}"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "dtn-router.fullname" . }}-secret
+                  key: JWT_SECRET
+            - name: PQC_ENABLED
+              value: {{ .Values.auth.pqcEnabled | quote }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
