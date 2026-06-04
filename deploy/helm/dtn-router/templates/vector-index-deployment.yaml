@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-vector-index
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+    app: vector-index
+spec:
+  replicas: {{ .Values.vectorIndex.replicaCount }}
+  selector:
+    matchLabels:
+      app: vector-index
+  template:
+    metadata:
+      labels:
+        app: vector-index
+    spec:
+      containers:
+        - name: vector-index
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.vectorIndex.image }}:{{ .Values.global.imageTag }}"
+          ports:
+            - containerPort: {{ .Values.vectorIndex.service.httpPort }}
+          env:
+            - name: QDRANT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "dtn-router.fullname" . }}-config
+                  key: QDRANT_URL
+          resources:
+            {{- toYaml .Values.vectorIndex.resources | nindent 12 }}

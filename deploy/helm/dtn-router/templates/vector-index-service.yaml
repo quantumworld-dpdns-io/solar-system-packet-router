@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-vector-index
+  namespace: {{ include "dtn-router.namespace" . }}
+  labels:
+    {{- include "dtn-router.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: vector-index
+  ports:
+    - name: http
+      port: {{ .Values.vectorIndex.service.httpPort }}
+      targetPort: {{ .Values.vectorIndex.service.httpPort }}
+  type: ClusterIP
