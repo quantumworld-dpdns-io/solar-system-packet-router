@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dtn-router
+  namespace: dtn
+  labels:
+    app: dtn-router
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dtn-router
+  template:
+    metadata:
+      labels:
+        app: dtn-router
+    spec:
+      containers:
+        - name: router
+          image: ghcr.io/quantumworld-dpdns-io/solar-system-packet-router/router:latest
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9090
+              name: grpc
+          env:
+            - name: ROUTER_BIND_ADDR
+              value: "0.0.0.0:8080"
+            - name: ROUTER_GRPC_PORT
+              value: "9090"
+            - name: DRAGONFLY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: dtn-config
+                  key: DRAGONFLY_URL
+            - name: LOG_LEVEL
+              value: "info"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
