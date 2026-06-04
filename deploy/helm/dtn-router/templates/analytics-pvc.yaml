@@ -1,0 +1,13 @@
+{{- if .Values.analytics.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-analytics-pvc
+  namespace: {{ include "dtn-router.namespace" . }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.analytics.persistence.size | default "5Gi" }}
+{{- end }}
