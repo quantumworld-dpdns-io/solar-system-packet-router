@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package dtn;
+
+option go_package = "github.com/quantumworld-dpdns-io/solar-system-packet-router/proto/route";
+option java_package = "io.quantumworld.dtn.route";
+option rust_package = "crate::proto";
+
+import "google/protobuf/timestamp.proto";
+
+// A contact opportunity between two nodes in the DTN
+message Contact {
+    string id = 1;
+    string source_node = 2;
+    string destination_node = 3;
+    google.protobuf.Timestamp start_time = 4;
+    google.protobuf.Timestamp end_time = 5;
+    int64 data_rate_bps = 6;
+    double reliability = 7;  // 0.0 to 1.0
+    string link_type = 8;    // "optical", "rf", "laser"
+}
+
+// A computed route through the DTN
+message Route {
+    string id = 1;
+    string source_node = 2;
+    string destination_node = 3;
+    repeated string intermediate_nodes = 4;
+    repeated Contact contacts = 5;
+    int64 estimated_latency_ms = 6;
+    double estimated_reliability = 7;
+    int32 hop_count = 8;
+    google.protobuf.Timestamp computed_at = 9;
+    int64 valid_until = 10;
+}
+
+// Contact graph for route computation
+message ContactGraph {
+    string graph_id = 1;
+    repeated Contact contacts = 2;
+    repeated string nodes = 3;
+    google.protobuf.Timestamp generated_at = 4;
+}
+
+// Request to compute a route
+message ComputeRouteRequest {
+    string source_node = 1;
+    string destination_node = 2;
+    Priority priority = 3;
+    int64 max_latency_ms = 4;
+    double min_reliability = 5;
+}
+
+// Response with computed route
+message ComputeRouteResponse {
+    Route route = 1;
+    repeated Route alternative_routes = 2;
+}
+
+// Request to get routes for a source-destination pair
+message GetRoutesRequest {
+    string source_node = 1;
+    string destination_node = 2;
+    int32 max_routes = 3;
+}
+
+// Request to update the contact graph
+message UpdateContactGraphRequest {
+    ContactGraph graph = 1;
+}
+
+// Request to find vector-similar routes
+message SearchSimilarRoutesRequest {
+    string source_node = 1;
+    string destination_node = 2;
+    int32 limit = 3;
+    float min_similarity = 4;
+}
+
+// Response with similar routes
+message SearchSimilarRoutesResponse {
+    repeated Route routes = 1;
+    repeated float similarities = 2;
+}
+
+// DTN Router service
+service Router {
+    // Compute an optimal route through the DTN
+    rpc ComputeRoute(ComputeRouteRequest) returns (ComputeRouteResponse);
+
+    // Get existing routes for a node pair
+    rpc GetRoutes(GetRoutesRequest) returns (GetRoutesResponse);
+
+    // Update the contact graph with new observations
+    rpc UpdateContactGraph(UpdateContactGraphRequest) returns (google.protobuf.Empty);
+
+    // Get the current contact graph
+    rpc GetContactGraph(google.protobuf.Empty) returns (ContactGraph);
+
+    // Search for similar routes using vector similarity
+    rpc SearchSimilarRoutes(SearchSimilarRoutesRequest) returns (SearchSimilarRoutesResponse);
+
+    // Stream real-time route updates
+    rpc StreamRouteUpdates(RouteFilter) returns (stream RouteUpdate);
+}
+
+// Route filter for streaming
+message RouteFilter {
+    string source_node = 1;
+    string destination_node = 2;
+    Priority min_priority = 3;
+}
+
+// Real-time route update
+message RouteUpdate {
+    enum UpdateType {
+        ROUTE_ADDED = 0;
+        ROUTE_MODIFIED = 1;
+        ROUTE_REMOVED = 2;
+        CONTACT_SCHEDULED = 3;
+        CONTACT_COMPLETED = 4;
+    }
+    UpdateType type = 1;
+    Route route = 2;
+    Contact contact = 3;
+    google.protobuf.Timestamp timestamp = 4;
+}
+
+// Response with multiple routes
+message GetRoutesResponse {
+    repeated Route routes = 1;
+}
